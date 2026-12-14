@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0d14">
+<title>AKS VIP APP</title>
+<style>
+  :root {
+    --bg: #0b0d14;
+    --card: #141824;
+    --card2: #1c2233;
+    --gold: #f5c518;
+    --gold2: #d4a017;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 76px;
+    overflow-x: hidden;
+    user-select: none;
+  }
+  body.owner-mode { user-select: text; }
+  body.blur-screen > *:not(#blurOverlay) { filter: blur(20px); }
+  #blurOverlay {
+    display: none; position: fixed; inset: 0; z-index: 99999;
+    background: rgba(0,0,0,0.92); color: var(--gold);
+    align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 24px;
+  }
+  body.blur-screen #blurOverlay { display: flex; }
+
+  /* Header */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11,13,20,0.92); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--gold), #b45309);
+    color: #000; font-weight: 900; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.5px; color: var(--gold); }
+  .brand small { display: block; font-size: 10px; color: var(--muted); }
+  .role-badge {
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+    background: rgba(245,197,24,0.15); color: var(--gold); border: 1px solid rgba(245,197,24,0.4);
+  }
+  .announcement {
+    background: linear-gradient(90deg, rgba(245,197,24,0.18), rgba(180,83,9,0.18));
+    border-bottom: 1px solid rgba(245,197,24,0.25);
+    padding: 7px 14px; font-size: 12px; color: #fde68a; white-space: nowrap; overflow: hidden;
+  }
+  .announcement span { display: inline-block; padding-left: 100%; animation: marquee 16s linear infinite; }
+  @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+  /* Login Gate */
+  #loginScreen {
+    position: fixed; inset: 0; z-index: 100; background: var(--bg);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    width: 100%; max-width: 380px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 20px; padding: 28px 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .login-logo {
+    width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--gold), #b45309);
+    color: #000; font-weight: 900; font-size: 22px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-card h2 { text-align: center; color: var(--gold); font-size: 22px; margin-bottom: 4px; }
+  .login-card p { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+  /* Inputs & Buttons */
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 11px 13px; font-size: 14px; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  .btn {
+    width: 100%; border: none; border-radius: 12px; padding: 12px 16px;
+    font-size: 14px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #000; }
+  .btn-dark { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+  .btn-sm { padding: 7px 11px; font-size: 12px; width: auto; border-radius: 9px; }
+
+  /* Containers & Cards */
+  .page { display: none; padding: 14px; max-width: 720px; margin: 0 auto; }
+  .page.active { display: block; }
+  .section-title { font-size: 16px; font-weight: 800; margin: 16px 0 10px; display: flex; align-items: center; justify-content: space-between; }
+  .featured {
+    position: relative; border-radius: 18px; overflow: hidden; height: 210px;
+    background: var(--card); border: 1px solid var(--border); margin-bottom: 14px; cursor: pointer;
+  }
+  .featured img { width: 100%; height: 100%; object-fit: cover; }
+  .featured-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(11,13,20,0.95) 10%, rgba(11,13,20,0.2) 70%);
+    padding: 16px; display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .chip {
+    display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; background: rgba(245,197,24,0.2); color: var(--gold); margin-bottom: 6px; width: fit-content;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 560px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .movie-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    overflow: hidden; cursor: pointer; transition: transform 0.15s;
+  }
+  .movie-card:active { transform: scale(0.97); }
+  .movie-thumb { position: relative; aspect-ratio: 2/3; background: #1e2436; }
+  .movie-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .badge-ep {
+    position: absolute; top: 8px; left: 8px; font-size: 10px; font-weight: 800;
+    background: rgba(0,0,0,0.75); color: var(--gold); padding: 3px 7px; border-radius: 6px;
+  }
+  .badge-likes {
+    position: absolute; bottom: 8px; right: 8px; font-size: 10px; font-weight: 700;
+    background: rgba(0,0,0,0.75); color: #fff; padding: 3px 7px; border-radius: 6px;
+  }
+  .movie-info { padding: 9px 10px; }
+  .movie-info h4 { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .movie-info span { font-size: 11px; color: var(--muted); }
+
+  /* Category Pills */
+  .pills { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+  .pills::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--card); color: var(--muted); border: 1px solid var(--border); cursor: pointer;
+  }
+  .pill.active { background: var(--gold); color: #000; border-color: var(--gold); }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(14,17,26,0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; padding: 8px 4px 10px;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+  }
+  .nav-btn.active { color: var(--gold); }
+  .nav-btn span.ico { font-size: 19px; }
+
+  /* Panel Cards */
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+  .tabs-bar { display: flex; gap: 6px; background: var(--card); padding: 5px; border-radius: 14px; margin-bottom: 14px; border: 1px solid var(--border); }
+  .tab-item { flex: 1; text-align: center; padding: 9px 4px; font-size: 12px; font-weight: 700; border-radius: 10px; cursor: pointer; color: var(--muted); }
+  .tab-item.active { background: var(--gold); color: #000; }
+
+  /* Upload Box */
+  .upload-row { display: flex; gap: 8px; align-items: center; }
+  .progress-wrap { width: 100%; height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; margin-top: 8px; display: none; }
+  .progress-bar { height: 100%; width: 0%; background: var(--gold); transition: width 0.2s; }
+  .preview-img { width: 80px; height: 110px; object-fit: cover; border-radius: 10px; margin-top: 8px; border: 1px solid var(--border); display: none; }
+
+  /* Modal & Player */
+  .modal {
+    display: none; position: fixed; inset: 0; z-index: 80;
+    background: var(--bg); overflow-y: auto; padding-bottom: 40px;
+  }
+  .modal.open { display: block; }
+  .player-wrap { position: relative; width: 100%; background: #000; aspect-ratio: 16/9; overflow: hidden; }
+  .player-wrap video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .player-wrap.fit-fill video { object-fit: fill; }
+  .player-wrap.fit-zoom video { object-fit: cover; }
+  .watermark {
+    position: absolute; pointer-events: none; z-index: 15;
+    font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.28);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8); transition: top 1.5s, left 1.5s;
+  }
+  .player-controls {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+  }
+  .ep-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ep-btn {
+    padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    background: var(--card2); color: var(--text); border: 1px solid var(--border); cursor: pointer;
+  }
+  .ep-btn.active { background: var(--gold); color: #000; border-color: var(--gold); }
+  .ep-btn.locked { opacity: 0.65; }
+
+  .list-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px; background: var(--card2); border-radius: 12px; margin-bottom: 8px; border: 1px solid var(--border);
+  }
+  .toast {
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+    background: #1f2937; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; z-index: 9999; display: none; border: 1px solid var(--gold);
+  }
+</style>
+</head>
+<body>
+
+<div id="blurOverlay">
+  <h2 style="margin-bottom:8px;">🔒 Security Protected</h2>
+  <p style="color:#ccc;font-size:13px;">Screenshot နှင့် Screen Record ဖမ်းယူခြင်းကို ပိတ်ထားပါသည်။</p>
+</div>
+
+<!-- LOGIN GATE -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">AKS</div>
+    <h2>AKS VIP APP</h2>
+    <p>VIP Online Cinema ဝင်ရောက်ရန် အကောင့်ထည့်ပါ</p>
+    <div class="field">
+      <label>Username</label>
+      <input id="loginUser" type="text" placeholder="Username ရိုက်ထည့်ပါ">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="loginPass" type="password" placeholder="Password ရိုက်ထည့်ပါ">
+    </div>
+    <button class="btn btn-gold" onclick="handleLogin()">ဝင်ရောက်မည် (Login)</button>
+    <div id="loginErr" style="color:#fca5a5;font-size:12px;text-align:center;margin-top:10px;"></div>
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+    <p style="margin-bottom:10px;font-size:12px;">အကောင့်မရှိသေးပါက Owner ကို ဆက်သွယ်ဝယ်ယူပါ</p>
+    <a id="tgContactBtn" href="https://t.me/mrshadow017" target="_blank" class="btn btn-dark" style="text-decoration:none;">
+      ✈️ Owner Telegram ဆက်သွယ်ရန် (<span id="tgHandleText">@mrshadow017</span>)
+    </a>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">AKS</div>
+    <div>
+      <h1>AKS VIP</h1>
+      <small>24/7 Online Cinema</small>
+    </div>
+  </div>
+  <span id="roleBadge" class="role-badge">USER</span>
+</div>
+<div class="announcement"><span id="announceText">AKS VIP APP မှ ကြိုဆိုပါတယ် — HD ဇာတ်ကားကောင်းများကို 24/7 ကြည့်ရှုနိုင်ပါပြီ!</span></div>
+
+<!-- HOME PAGE -->
+<div id="pageHome" class="page active">
+  <div id="featuredBox"></div>
+  <div class="section-title"><span id="homePopTitle">🔥 လူကြိုက်များသော ဇာတ်ကားများ</span></div>
+  <div id="popularGrid" class="grid"></div>
+  <div class="section-title"><span id="homeNewTitle">🆕 အသစ်တင်ထားသော ဇာတ်ကားများ</span></div>
+  <div id="latestGrid" class="grid"></div>
+</div>
+
+<!-- CATALOG PAGE -->
+<div id="pageList" class="page">
+  <div class="field">
+    <input id="searchInput" type="text" placeholder="🔍 ဇာတ်ကားအမည် ရှာဖွေရန်..." oninput="renderCatalog()">
+  </div>
+  <div id="catPills" class="pills"></div>
+  <div id="catalogGrid" class="grid"></div>
+</div>
+
+<!-- ACCOUNT PAGE -->
+<div id="pageAccount" class="page">
+  <div class="box">
+    <h3 style="color:var(--gold);margin-bottom:10px;">👤 အကောင့်အချက်အလက်</h3>
+    <div id="accDetails" style="font-size:14px;line-height:1.9;color:#e5e7eb;"></div>
+  </div>
+  <div class="box">
+    <a id="accTgBtn" href="https://t.me/mrshadow017" target="_blank" class="btn btn-dark" style="text-decoration:none;margin-bottom:10px;">
+      ✈️ သက်တမ်းတိုးရန် / Owner ဆက်သွယ်ရန်
+    </a>
+    <button class="btn btn-danger" onclick="handleLogout()">🚪 အကောင့်ထွက်မည် (Logout)</button>
+  </div>
+</div>
+
+<!-- OWNER PANEL PAGE -->
+<div id="pageOwner" class="page">
+  <h2 style="color:var(--gold);margin-bottom:4px;">👑 Owner Control Panel</h2>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">24/7 Real-time Firebase & Cloudinary ချိတ်ဆက်ထားပါသည်</p>
+
+  <div class="tabs-bar">
+    <div class="tab-item active" onclick="switchOwnerTab('videos', this)">🎬 Videos</div>
+    <div class="tab-item" onclick="switchOwnerTab('users', this)">👥 Users</div>
+    <div class="tab-item" onclick="switchOwnerTab('lists', this)">📂 Lists</div>
+    <div class="tab-item" onclick="switchOwnerTab('settings', this)">⚙️ Settings</div>
+  </div>
+
+  <!-- OWNER: VIDEOS -->
+  <div id="ownerVideos">
+    <div class="box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 id="movieFormTitle" style="font-size:15px;color:var(--gold);">➕ ဇာတ်ကားအသစ်တင်ရန်</h3>
+        <button id="cancelEditBtn" class="btn btn-dark btn-sm" style="display:none;" onclick="resetMovieForm()">Cancel</button>
+      </div>
+      <input type="hidden" id="editMovieId">
+      <div class="field"><label>ဇာတ်ကားအမည်</label><input id="mTitle" placeholder="ဥပမာ - Renegade Immortal"></div>
+      <div class="field"><label>စာရင်း (Category)</label><select id="mCategory"></select></div>
+      <div class="field">
+        <label>Thumbnail ပုံ (ဖုန်းထဲမှ တိုက်ရိုက်တင်ရန် သို့မဟုတ် Link ထည့်ရန်)</label>
+        <div class="upload-row">
+          <input id="mThumb" placeholder="Image URL">
+          <label class="btn btn-gold btn-sm" style="white-space:nowrap;">🖼️ ပုံရွေးတင်
+            <input type="file" accept="image/*" style="display:none;" onchange="uploadCloudinary(this.files[0], 'image', 'mThumb', 'thumbProg', 'thumbPreview')">
+          </label>
+        </div>
+        <div id="thumbProg" class="progress-wrap"><div class="progress-bar"></div></div>
+        <img id="thumbPreview" class="preview-img">
+      </div>
+      <div class="field"><label>ဇာတ်လမ်းအကျဉ်း</label><textarea id="mDesc" rows="2" placeholder="ဇာတ်လမ်းအကျဉ်း ရေးပါ..."></textarea></div>
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input id="mFeatured" type="checkbox" style="width:auto;">
+        <label for="mFeatured" style="margin:0;color:var(--text);">ပင်မစာမျက်နှာ Featured Banner တွင်ပြမည်</label>
+      </div>
+      <button class="btn btn-gold" onclick="saveMovie()">☁️ သိမ်းမည် (Save Movie)</button>
+    </div>
+
+    <div class="box">
+      <h3 style="font-size:15px;color:var(--gold);margin-bottom:10px;">🎞️ တင်ထားသော ဇာတ်ကားများ</h3>
+      <div id="ownerMovieList"></div>
+    </div>
+  </div>
+
+  <!-- OWNER: USERS -->
+  <div id="ownerUsers" style="display:none;">
+    <div class="box">
+      <h3 style="font-size:15px;color:var(--gold);margin-bottom:10px;">➕ Paid / Free User အသစ်ဖွင့်ပေးရန်</h3>
+      <div class="field"><label>Username</label><input id="uName" placeholder="ဥပမာ - vip001"></div>
+      <div class="field"><label>Password</label><input id="uPass" placeholder="ဥပမာ - 123456"></div>
+      <div class="field">
+        <label>Plan အမျိုးအစား</label>
+        <select id="uPlan" onchange="toggleDaysInput()">
+          <option value="free">Free (အခမဲ့အပိုင်းများသာ)</option>
+          <option value="days">ရက်အလိုက် VIP (Days)</option>
+          <option value="months" selected>လအလိုက် VIP (Months)</option>
+          <option value="lifetime">တစ်သက်စာ VIP (Lifetime)</option>
+        </select>
+      </div>
+      <div class="field" id="uDurationWrap">
+        <label id="uDurationLabel">အရေအတွက် (လ)</label>
+        <input id="uDuration" type="number" value="1" min="1">
+      </div>
+      <button class="btn btn-gold" onclick="saveUser()">✅ User အကောင့်ဖွင့်မည်</button>
+    </div>
+    <div class="box">
+      <h3 style="font-size:15px;color:var(--gold);margin-bottom:10px;">👥 User စာရင်း</h3>
+      <div id="ownerUserList"></div>
+    </div>
+  </div>
+
+  <!-- OWNER: LISTS -->
+  <div id="ownerLists" style="display:none;">
+    <div class="box">
+      <h3 style="font-size:15px;color:var(--gold);margin-bottom:10px;">📂 စာရင်း (Category/List) အမည်များ</h3>
+      <div class="upload-row" style="margin-bottom:12px;">
+        <input id="newCatName" placeholder="စာရင်းအမည်အသစ်...">
+        <button class="btn btn-gold btn-sm" onclick="addCategory()">➕ ထည့်မည်</button>
+      </div>
+      <div id="ownerCatList"></div>
+    </div>
+  </div>
+
+  <!-- OWNER: SETTINGS -->
+  <div id="ownerSettings" style="display:none;">
+    <div class="box">
+      <h3 style="font-size:15px;color:var(--gold);margin-bottom:10px;">⚙️ App Settings</h3>
+      <div class="field"><label>Owner Telegram Username (@ မပါဘဲ)</label><input id="setTg" placeholder="mrshadow017"></div>
+      <div class="field"><label>အပေါ်ဘား ကြေညာစာသား</label><input id="setAnnounce"></div>
+      <div class="field"><label>Cloudinary Cloud Name</label><input id="setCloudName"></div>
+      <div class="field"><label>Cloudinary Upload Preset (Unsigned)</label><input id="setCloudPreset"></div>
+      <button class="btn btn-gold" onclick="saveSettings()">💾 Settings သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- EPISODE MANAGER MODAL (OWNER) -->
+<div id="epModal" class="modal" style="padding:16px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <h3 id="epModalTitle" style="color:var(--gold);">အပိုင်းများ စီမံရန်</h3>
+    <button class="btn btn-dark btn-sm" onclick="closeModal('epModal')">✕ ပိတ်မည်</button>
+  </div>
+  <div class="box">
+    <input type="hidden" id="epMovieId">
+    <div class="field"><label>အပိုင်းအမည်</label><input id="epTitle" placeholder="ဥပမာ - အပိုင်း ၁"></div>
+    <div class="field">
+      <label>Video ဖိုင် (ဖုန်းထဲမှ တိုက်ရိုက်တင်ရန် သို့မဟုတ် Direct MP4 Link ထည့်ရန်)</label>
+      <div class="upload-row">
+        <input id="epUrl" placeholder="https://...mp4">
+        <label class="btn btn-gold btn-sm" style="white-space:nowrap;">🎬 Video ရွေးတင်
+          <input type="file" accept="video/*" style="display:none;" onchange="uploadCloudinary(this.files[0], 'video', 'epUrl', 'vidProg')">
+        </label>
+      </div>
+      <div id="vidProg" class="progress-wrap"><div class="progress-bar"></div></div>
+    </div>
+    <div class="field" style="display:flex;align-items:center;gap:8px;">
+      <input id="epFree" type="checkbox" style="width:auto;">
+      <label for="epFree" style="margin:0;color:var(--text);">Free User များပါ ကြည့်ခွင့်ပေးမည် (Free Episode)</label>
+    </div>
+    <button class="btn btn-gold" onclick="addEpisode()">➕ အပိုင်းအသစ်ထည့်မည်</button>
+  </div>
+  <div class="box">
+    <h4 style="margin-bottom:10px;color:var(--gold);">ထည့်ထားသော အပိုင်းများ</h4>
+    <div id="epManageList"></div>
+  </div>
+</div>
+
+<!-- MOVIE WATCH MODAL -->
+<div id="watchModal" class="modal">
+  <div class="topbar">
+    <button class="btn btn-dark btn-sm" onclick="closeWatchModal()">← ပြန်ထွက်</button>
+    <span id="watchTitle" style="font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%;"></span>
+    <span style="width:40px;"></span>
+  </div>
+  <div id="playerWrap" class="player-wrap">
+    <video id="mainVideo" controls controlsList="nodownload" playsinline></video>
+    <div id="watermark" class="watermark"></div>
+  </div>
+  <div class="player-controls">
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-dark btn-sm" onclick="seekVideo(-10)">⏪ -10s</button>
+      <button class="btn btn-dark btn-sm" onclick="seekVideo(10)">+10s ⏩</button>
+      <button class="btn btn-dark btn-sm" id="speedBtn" onclick="cycleSpeed()">1.0x</button>
+      <button class="btn btn-dark btn-sm" id="fitBtn" onclick="cycleFit()">Fit</button>
+    </div>
+    <button class="btn btn-gold btn-sm" onclick="toggleFullscreen()">⛶ ကျယ်မည်</button>
+  </div>
+  <div style="padding:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <div>
+        <h3 id="watchMovieName" style="font-size:18px;"></h3>
+        <span id="watchMovieCat" style="font-size:12px;color:var(--gold);"></span>
+      </div>
+      <button id="likeBtn" class="btn btn-dark btn-sm" onclick="toggleLike()">❤️ <span id="likeCount">0</span></button>
+    </div>
+    <p id="watchMovieDesc" style="font-size:13px;color:var(--muted);margin-bottom:14px;"></p>
+
+    <h4 style="font-size:14px;color:var(--gold);">📺 အပိုင်းများ ရွေးချယ်ရန်</h4>
+    <div id="watchEpList" class="ep-list"></div>
+
+    <div class="box" style="margin-top:18px;">
+      <h4 style="font-size:14px;color:var(--gold);margin-bottom:10px;">💬 မှတ်ချက်များ (Comments)</h4>
+      <div class="upload-row" style="margin-bottom:12px;">
+        <input id="commentInput" placeholder="မှတ်ချက်ရေးပါ...">
+        <button class="btn btn-gold btn-sm" onclick="postComment()">ပို့မည်</button>
+      </div>
+      <div id="commentList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" onclick="switchPage('Home', this)"><span class="ico">🏠</span>ပင်မ</button>
+  <button class="nav-btn" onclick="switchPage('List', this)"><span class="ico">🎬</span>စာရင်း</button>
+  <button class="nav-btn" onclick="switchPage('Account', this)"><span class="ico">👤</span>အကောင့်</button>
+  <button id="navOwnerBtn" class="nav-btn" style="display:none;" onclick="switchPage('Owner', this)"><span class="ico">👑</span>စီမံရန်</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, deleteDoc, onSnapshot, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// Firebase Configuration (aks-vip-app)
+const firebaseConfig = {
+  apiKey: "AIzaSyCzk35w0wdjI7xW-qi7vDv437XO10jmf9Q",
+  authDomain: "aks-vip-app.firebaseapp.com",
+  projectId: "aks-vip-app",
+  storageBucket: "aks-vip-app.firebasestorage.app",
+  messagingSenderId: "557011793273",
+  appId: "1:557011793273:web:fc7eca52605d33f1fcaba8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// Global State
+const OWNER_USER = "Mr shadow";
+const OWNER_PASS = "zawhtate1313";
+let currentUser = null;
+let movies = [];
+let users = [];
+let appSettings = {
+  telegram: "mrshadow017",
+  announce: "AKS VIP APP မှ ကြိုဆိုပါတယ် — HD ဇာတ်ကားကောင်းများကို 24/7 ကြည့်ရှုနိုင်ပါပြီ!",
+  cloudName: "wpymt51p",
+  cloudPreset: "aks_vip_upload",
+  categories: ["Action", "Donghua 3D", "Short Drama", "Wuxia", "Romance"]
+};
+let activeCat = "All";
+let currentWatchMovieId = null;
+const speeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+let speedIdx = 2;
+const fits = ["fit-contain", "fit-fill", "fit-zoom"];
+const fitLabels = ["Fit", "Fill", "Zoom"];
+let fitIdx = 0;
+
+// Toast Helper
+window.showToast = (msg) => {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(window._t);
+  window._t = setTimeout(() => t.style.display = "none", 2600);
+};
+
+// Security Bridge (Android APK FLAG_SECURE)
+function applySecurity(isOwner) {
+  if (isOwner) {
+    document.body.classList.add("owner-mode");
+    document.body.classList.remove("blur-screen");
+    if (window.AndroidBridge && window.AndroidBridge.setSecureMode) {
+      window.AndroidBridge.setSecureMode(false);
+    }
+  } else {
+    document.body.classList.remove("owner-mode");
+    if (window.AndroidBridge && window.AndroidBridge.setSecureMode) {
+      window.AndroidBridge.setSecureMode(true);
+    }
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (currentUser && !currentUser.isOwner) {
+    document.body.classList.toggle("blur-screen", document.hidden);
+  }
+});
+document.addEventListener("contextmenu", e => { if (!currentUser?.isOwner) e.preventDefault(); });
+
+// Real-time Firestore Listeners
+onSnapshot(doc(db, "config", "settings"), (snap) => {
+  if (snap.exists()) {
+    appSettings = { ...appSettings, ...snap.data() };
+  }
+  syncSettingsUI();
+});
+
+onSnapshot(collection(db, "movies"), (snap) => {
+  movies = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+  renderAllMovies();
+  if (currentWatchMovieId) {
+    const m = movies.find(x => x.id === currentWatchMovieId);
+    if (m) renderWatchDetails(m);
+  }
+});
+
+onSnapshot(collection(db, "users"), (snap) => {
+  users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (currentUser && !currentUser.isOwner) {
+    const updated = users.find(u => u.username === currentUser.username);
+    if (!updated || updated.banned) {
+      showToast("အကောင့်ပိတ်ထားပါသည်");
+      handleLogout();
+      return;
+    }
+    currentUser = { ...updated, isOwner: false };
+    renderAccount();
+  }
+  renderOwnerUsers();
+});
+
+function syncSettingsUI() {
+  document.getElementById("announceText").textContent = appSettings.announce || "";
+  const tg = (appSettings.telegram || "mrshadow017").replace("@", "");
+  document.getElementById("tgHandleText").textContent = "@" + tg;
+  document.getElementById("tgContactBtn").href = "https://t.me/" + tg;
+  document.getElementById("accTgBtn").href = "https://t.me/" + tg;
+  document.getElementById("setTg").value = tg;
+  document.getElementById("setAnnounce").value = appSettings.announce || "";
+  document.getElementById("setCloudName").value = appSettings.cloudName || "wpymt51p";
+  document.getElementById("setCloudPreset").value = appSettings.cloudPreset || "aks_vip_upload";
+  renderCategoriesUI();
+}
+
+// Login / Logout
+window.handleLogin = async () => {
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value.trim();
+  const err = document.getElementById("loginErr");
+  err.textContent = "";
+
+  if (u === OWNER_USER && p === OWNER_PASS) {
+    currentUser = { username: OWNER_USER, isOwner: true, plan: "owner" };
+    localStorage.setItem("aks_vip_session", JSON.stringify({ u, p }));
+    enterApp();
+    return;
+  }
+  const found = users.find(x => x.username === u && x.password === p);
+  if (!found) {
+    err.textContent = "Username သို့မဟုတ် Password မှားယွင်းနေပါသည်";
+    return;
+  }
+  if (found.banned) {
+    err.textContent = "ဤအကောင့်ကို ပိတ်ထားပါသည် — Owner ကို ဆက်သွယ်ပါ";
+    return;
+  }
+  currentUser = { ...found, isOwner: false };
+  localStorage.setItem("aks_vip_session", JSON.stringify({ u, p }));
+  enterApp();
+};
+
+function enterApp() {
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("roleBadge").textContent = currentUser.isOwner ? "OWNER" : (isVipActive(currentUser) ? "VIP" : "FREE");
+  document.getElementById("navOwnerBtn").style.display = currentUser.isOwner ? "flex" : "none";
+  applySecurity(currentUser.isOwner);
+  renderAccount();
+  renderAllMovies();
+}
+
+window.handleLogout = () => {
+  localStorage.removeItem("aks_vip_session");
+  currentUser = null;
+  applySecurity(false);
+  document.getElementById("loginScreen").style.display = "flex";
+  closeWatchModal();
+};
+
+function isVipActive(user) {
+  if (!user) return false;
+  if (user.isOwner || user.plan === "lifetime") return true;
+  if (user.plan === "free") return false;
+  return user.expiresAt && Date.now() < user.expiresAt;
+}
+
+// Auto-login if saved
+setTimeout(() => {
+  const saved = localStorage.getItem("aks_vip_session");
+  if (saved) {
+    try {
+      const { u, p } = JSON.parse(saved);
+      document.getElementById("loginUser").value = u;
+      document.getElementById("loginPass").value = p;
+      window.handleLogin();
+    } catch {}
+  }
+}, 900);
+
+// Navigation
+window.switchPage = (name, btn) => {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById("page" + name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+};
+
+window.switchOwnerTab = (tab, el) => {
+  ["Videos","Users","Lists","Settings"].forEach(t => {
+    document.getElementById("owner" + t).style.display = (t.toLowerCase() === tab) ? "block" : "none";
+  });
+  document.querySelectorAll(".tab-item").forEach(i => i.classList.remove("active"));
+  el.classList.add("active");
+};
+
+// Render Movies
+function movieCardHTML(m) {
+  const epCount = (m.episodes || []).length;
+  const likes = (m.likes || []).length;
+  return `<div class="movie-card" onclick="openWatchModal('${m.id}')">
+    <div class="movie-thumb">
+      <img src="${m.thumb || 'https://placehold.co/400x600/141824/f5c518?text=AKS+VIP'}" loading="lazy">
+      <span class="badge-ep">${epCount} EP</span>
+      <span class="badge-likes">❤️ ${likes}</span>
+    </div>
+    <div class="movie-info">
+      <h4>${m.title}</h4>
+      <span>${m.category || 'General'}</span>
+    </div>
+  </div>`;
+}
+
+function renderAllMovies() {
+  const feat = movies.find(m => m.featured) || movies[0];
+  document.getElementById("featuredBox").innerHTML = feat ? `
+    <div class="featured" onclick="openWatchModal('${feat.id}')">
+      <img src="${feat.thumb || 'https://placehold.co/800x450/141824/f5c518?text=AKS+VIP'}">
+      <div class="featured-overlay">
+        <span class="chip">⭐ FEATURED • ${feat.category || ''}</span>
+        <h3 style="font-size:20px;">${feat.title}</h3>
+        <p style="font-size:12px;color:#d1d5db;margin-top:4px;">${(feat.desc || '').slice(0,80)}</p>
+      </div>
+    </div>` : `<div class="box" style="text-align:center;color:var(--muted);">ဇာတ်ကားမရှိသေးပါ — Owner Panel မှ တင်နိုင်ပါသည်</div>`;
+
+  const pop = [...movies].sort((a,b) => ((b.likes||[]).length) - ((a.likes||[]).length)).slice(0, 6);
+  document.getElementById("popularGrid").innerHTML = pop.map(movieCardHTML).join("");
+  document.getElementById("latestGrid").innerHTML = movies.slice(0, 12).map(movieCardHTML).join("");
+  renderCatalog();
+  renderOwnerMovies();
+}
+
+window.renderCatalog = () => {
+  const q = (document.getElementById("searchInput").value || "").toLowerCase();
+  const list = movies.filter(m =>
+    (activeCat === "All" || m.category === activeCat) &&
+    (m.title || "").toLowerCase().includes(q)
+  );
+  document.getElementById("catalogGrid").innerHTML = list.length ? list.map(movieCardHTML).join("") : `<p style="color:var(--muted);font-size:13px;">ရှာမတွေ့ပါ</p>`;
+};
+
+function renderCategoriesUI() {
+  const cats = appSettings.categories || ["Action"];
+  document.getElementById("mCategory").innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("catPills").innerHTML = ["All", ...cats].map(c =>
+    `<div class="pill ${activeCat===c?'active':''}" onclick="selectCat('${c}')">${c === 'All' ? 'အားလုံး' : c}</div>`
+  ).join("");
+  document.getElementById("ownerCatList").innerHTML = cats.map((c, idx) => `
+    <div class="list-row">
+      <span style="font-weight:700;">${c}</span>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-dark btn-sm" onclick="renameCategory(${idx})">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCategory(${idx})">🗑️</button>
+      </div>
+    </div>`).join("");
+}
+
+window.selectCat = (c) => { activeCat = c; renderCategoriesUI(); renderCatalog(); };
+
+// Cloudinary Direct Upload (Image & Video)
+window.uploadCloudinary = (file, type, targetInputId, progId, previewId) => {
+  if (!file) return;
+  const cloud = appSettings.cloudName || "wpymt51p";
+  const preset = appSettings.cloudPreset || "aks_vip_upload";
+  const progWrap = document.getElementById(progId);
+  const progBar = progWrap.querySelector(".progress-bar");
+  progWrap.style.display = "block";
+  progBar.style.width = "5%";
+
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", preset);
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", `https://api.cloudinary.com/v1_1/${cloud}/${type}/upload`);
+  xhr.upload.onprogress = (e) => {
+    if (e.lengthComputable) {
+      const pct = Math.round((e.loaded / e.total) * 100);
+      progBar.style.width = pct + "%";
+    }
+  };
+  xhr.onload = () => {
+    progWrap.style.display = "none";
+    if (xhr.status >= 200 && xhr.status < 300) {
+      const res = JSON.parse(xhr.responseText);
+      document.getElementById(targetInputId).value = res.secure_url;
+      if (previewId) {
+        const img = document.getElementById(previewId);
+        img.src = res.secure_url; img.style.display = "block";
+      }
+      showToast("✅ Upload အောင်မြင်ပါပြီ!");
+    } else {
+      showToast("❌ Upload မအောင်မြင်ပါ — Cloudinary Preset (Unsigned) စစ်ပါ");
+    }
+  };
+  xhr.onerror = () => { progWrap.style.display = "none"; showToast("❌ Network Error"); };
+  xhr.send(formData);
+};
+
+// Owner: Save/Edit/Delete Movie
+window.saveMovie = async () => {
+  const id = document.getElementById("editMovieId").value || ("mv_" + Date.now());
+  const title = document.getElementById("mTitle").value.trim();
+  if (!title) return showToast("ဇာတ်ကားအမည် ထည့်ပါ");
+  const existing = movies.find(m => m.id === id);
+  const data = {
+    title,
+    category: document.getElementById("mCategory").value,
+    thumb: document.getElementById("mThumb").value.trim(),
+    desc: document.getElementById("mDesc").value.trim(),
+    featured: document.getElementById("mFeatured").checked,
+    episodes: existing ? (existing.episodes || []) : [],
+    likes: existing ? (existing.likes || []) : [],
+    comments: existing ? (existing.comments || []) : [],
+    createdAt: existing ? existing.createdAt : Date.now()
+  };
+  await setDoc(doc(db, "movies", id), data);
+  resetMovieForm();
+  showToast("✅ ဇာတ်ကားသိမ်းပြီးပါပြီ");
+};
+
+window.editMovie = (id) => {
+  const m = movies.find(x => x.id === id);
+  if (!m) return;
+  document.getElementById("editMovieId").value = m.id;
+  document.getElementById("mTitle").value = m.title;
+  document.getElementById("mCategory").value = m.category;
+  document.getElementById("mThumb").value = m.thumb || "";
+  document.getElementById("mDesc").value = m.desc || "";
+  document.getElementById("mFeatured").checked = !!m.featured;
+  document.getElementById("movieFormTitle").textContent = "✏️ ဇာတ်ကားပြင်ဆင်ရန်";
+  document.getElementById("cancelEditBtn").style.display = "inline-flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+window.resetMovieForm = () => {
+  document.getElementById("editMovieId").value = "";
+  document.getElementById("mTitle").value = "";
+  document.getElementById("mThumb").value = "";
+  document.getElementById("mDesc").value = "";
+  document.getElementById("mFeatured").checked = false;
+  document.getElementById("thumbPreview").style.display = "none";
+  document.getElementById("movieFormTitle").textContent = "➕ ဇာတ်ကားအသစ်တင်ရန်";
+  document.getElementById("cancelEditBtn").style.display = "none";
+};
+
+window.deleteMovie = async (id) => {
+  if (!confirm("ဒီဇာတ်ကားကို ဖျက်မှာသေချာလား?")) return;
+  await deleteDoc(doc(db, "movies", id));
+  showToast("🗑️ ဖျက်ပြီးပါပြီ");
+};
+
+function renderOwnerMovies() {
+  document.getElementById("ownerMovieList").innerHTML = movies.map(m => `
+    <div class="list-row">
+      <div style="min-width:0;">
+        <div style="font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.title}</div>
+        <div style="font-size:11px;color:var(--muted);">${m.category} • ${(m.episodes||[]).length} EP</div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0;">
+        <button class="btn btn-gold btn-sm" onclick="openEpModal('${m.id}')">EP</button>
+        <button class="btn btn-dark btn-sm" onclick="editMovie('${m.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteMovie('${m.id}')">🗑️</button>
+      </div>
+    </div>`).join("");
+}
+
+// Episode Manager
+window.openEpModal = (movieId) => {
+  const m = movies.find(x => x.id === movieId);
+  if (!m) return;
+  document.getElementById("epMovieId").value = movieId;
+  document.getElementById("epModalTitle").textContent = "📺 " + m.title;
+  document.getElementById("epModal").classList.add("open");
+  renderEpManageList(m);
+};
+
+function renderEpManageList(m) {
+  const eps = m.episodes || [];
+  document.getElementById("epManageList").innerHTML = eps.length ? eps.map((ep, i) => `
+    <div class="list-row">
+      <div>
+        <div style="font-weight:700;font-size:13px;">${ep.title} ${ep.isFree ? '<span style="color:#4ade80;">(FREE)</span>' : '<span style="color:var(--gold);">(VIP)</span>'}</div>
+        <div style="font-size:10px;color:var(--muted);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ep.url}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="deleteEpisode('${m.id}', ${i})">🗑️</button>
+    </div>`).join("") : `<p style="color:var(--muted);font-size:12px;">အပိုင်းမရှိသေးပါ</p>`;
+}
+
+window.addEpisode = async () => {
+  const movieId = document.getElementById("epMovieId").value;
+  const title = document.getElementById("epTitle").value.trim();
+  const url = document.getElementById("epUrl").value.trim();
+  const isFree = document.getElementById("epFree").checked;
+  if (!title || !url) return showToast("အပိုင်းအမည်နဲ့ Video ထည့်ပါ");
+  const m = movies.find(x => x.id === movieId);
+  const eps = [...(m.episodes || []), { title, url, isFree }];
+  await updateDoc(doc(db, "movies", movieId), { episodes: eps });
+  document.getElementById("epTitle").value = "";
+  document.getElementById("epUrl").value = "";
+  document.getElementById("epFree").checked = false;
+  showToast("✅ အပိုင်းအသစ်ထည့်ပြီးပါပြီ");
+  setTimeout(() => renderEpManageList(movies.find(x => x.id === movieId)), 300);
+};
+
+window.deleteEpisode = async (movieId, idx) => {
+  const m = movies.find(x => x.id === movieId);
+  const eps = (m.episodes || []).filter((_, i) => i !== idx);
+  await updateDoc(doc(db, "movies", movieId), { episodes: eps });
+  showToast("🗑️ အပိုင်းဖျက်ပြီးပါပြီ");
+  setTimeout(() => renderEpManageList(movies.find(x => x.id === movieId)), 300);
+};
+
+window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+
+// Owner: Users Management
+window.toggleDaysInput = () => {
+  const p = document.getElementById("uPlan").value;
+  const wrap = document.getElementById("uDurationWrap");
+  const lbl = document.getElementById("uDurationLabel");
+  if (p === "days") { wrap.style.display = "block"; lbl.textContent = "အရေအတွက် (ရက်)"; }
+  else if (p === "months") { wrap.style.display = "block"; lbl.textContent = "အရေအတွက် (လ)"; }
+  else { wrap.style.display = "none"; }
+};
+
+window.saveUser = async () => {
+  const username = document.getElementById("uName").value.trim();
+  const password = document.getElementById("uPass").value.trim();
+  const plan = document.getElementById("uPlan").value;
+  const dur = parseInt(document.getElementById("uDuration").value || "1", 10);
+  if (!username || !password) return showToast("Username နဲ့ Password ထည့်ပါ");
+  let expiresAt = null;
+  if (plan === "days") expiresAt = Date.now() + dur * 86400000;
+  if (plan === "months") expiresAt = Date.now() + dur * 30 * 86400000;
+  await setDoc(doc(db, "users", username), { username, password, plan, expiresAt, banned: false, createdAt: Date.now() });
+  document.getElementById("uName").value = "";
+  document.getElementById("uPass").value = "";
+  showToast("✅ User အကောင့်ဖွင့်ပြီးပါပြီ");
+};
+
+window.toggleBanUser = async (id, banned) => {
+  await updateDoc(doc(db, "users", id), { banned: !banned });
+  showToast(!banned ? "🚫 ပိတ်လိုက်ပါပြီ" : "✅ ပြန်ဖွင့်ပေးပါပြီ");
+};
+
+window.deleteUser = async (id) => {
+  if (!confirm("User ကို ဖျက်မှာသေချာလား?")) return;
+  await deleteDoc(doc(db, "users", id));
+  showToast("🗑️ User ဖျက်ပြီးပါပြီ");
+};
+
+function renderOwnerUsers() {
+  document.getElementById("ownerUserList").innerHTML = users.map(u => {
+    const exp = u.plan === "lifetime" ? "တစ်သက်စာ" : (u.plan === "free" ? "Free" : (u.expiresAt ? new Date(u.expiresAt).toLocaleDateString() : "-"));
+    return `<div class="list-row">
+      <div>
+        <div style="font-weight:700;">${u.username} <span style="font-size:11px;color:var(--gold);">(${u.password})</span></div>
+        <div style="font-size:11px;color:${u.banned?'#fca5a5':'var(--muted)'};">${u.plan.toUpperCase()} • သက်တမ်း: ${exp} ${u.banned?'[BANNED]':''}</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="btn btn-dark btn-sm" onclick="toggleBanUser('${u.id}', ${!!u.banned})">${u.banned?'ဖွင့်':'ပိတ်'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// Owner: Categories & Settings
+window.addCategory = async () => {
+  const val = document.getElementById("newCatName").value.trim();
+  if (!val) return;
+  const cats = [...(appSettings.categories || []), val];
+  await setDoc(doc(db, "config", "settings"), { ...appSettings, categories: cats });
+  document.getElementById("newCatName").value = "";
+  showToast("✅ စာရင်းအသစ်ထည့်ပြီးပါပြီ");
+};
+
+window.renameCategory = async (idx) => {
+  const cats = [...(appSettings.categories || [])];
+  const n = prompt("စာရင်းအမည်အသစ် ပြင်ပါ:", cats[idx]);
+  if (!n) return;
+  cats[idx] = n.trim();
+  await setDoc(doc(db, "config", "settings"), { ...appSettings, categories: cats });
+  showToast("✅ ပြင်ဆင်ပြီးပါပြီ");
+};
+
+window.deleteCategory = async (idx) => {
+  const cats = (appSettings.categories || []).filter((_, i) => i !== idx);
+  await setDoc(doc(db, "config", "settings"), { ...appSettings, categories: cats });
+  showToast("🗑️ ဖျက်ပြီးပါပြီ");
+};
+
+window.saveSettings = async () => {
+  const updated = {
+    ...appSettings,
+    telegram: document.getElementById("setTg").value.trim().replace("@",""),
+    announce: document.getElementById("setAnnounce").value.trim(),
+    cloudName: document.getElementById("setCloudName").value.trim(),
+    cloudPreset: document.getElementById("setCloudPreset").value.trim()
+  };
+  await setDoc(doc(db, "config", "settings"), updated);
+  showToast("✅ Settings သိမ်းပြီးပါပြီ");
+};
+
+// Account Page
+function renderAccount() {
+  if (!currentUser) return;
+  const status = currentUser.isOwner ? "👑 OWNER (အကန့်အသတ်မရှိ)" :
+    (currentUser.plan === "lifetime" ? "💎 တစ်သက်စာ VIP" :
+    (isVipActive(currentUser) ? `⭐ VIP (ကုန်ဆုံးရက်: ${new Date(currentUser.expiresAt).toLocaleDateString()})` : "🆓 FREE USER"));
+  document.getElementById("accDetails").innerHTML = `
+    <div><b>Username:</b> ${currentUser.username}</div>
+    <div><b>အဆင့်အတန်း:</b> ${status}</div>`;
+}
+
+// Watch Modal & MX Player Controls
+window.openWatchModal = (movieId) => {
+  currentWatchMovieId = movieId;
+  const m = movies.find(x => x.id === movieId);
+  if (!m) return;
+  document.getElementById("watchModal").classList.add("open");
+  renderWatchDetails(m);
+  const eps = m.episodes || [];
+  if (eps.length) playEpisode(movieId, 0);
+  startWatermark();
+};
+
+function renderWatchDetails(m) {
+  document.getElementById("watchTitle").textContent = m.title;
+  document.getElementById("watchMovieName").textContent = m.title;
+  document.getElementById("watchMovieCat").textContent = m.category || "";
+  document.getElementById("watchMovieDesc").textContent = m.desc || "";
+  document.getElementById("likeCount").textContent = (m.likes || []).length;
+  const eps = m.episodes || [];
+  const vip = isVipActive(currentUser);
+  document.getElementById("watchEpList").innerHTML = eps.length ? eps.map((ep, i) => {
+    const canWatch = vip || ep.isFree;
+    return `<button class="ep-btn ${canWatch?'':'locked'}" onclick="playEpisode('${m.id}', ${i})">
+      ${canWatch ? '▶️' : '🔒'} ${ep.title} ${ep.isFree ? '(Free)' : ''}
+    </button>`;
+  }).join("") : `<p style="color:var(--muted);font-size:12px;">အပိုင်းမတင်ရသေးပါ</p>`;
+
+  const comments = (m.comments || []).slice().reverse();
+  document.getElementById("commentList").innerHTML = comments.length ? comments.map(c => `
+    <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
+      <b style="color:var(--gold);">${c.user}</b>
+      <p style="margin-top:3px;color:#e5e7eb;">${c.text}</p>
+    </div>`).join("") : `<p style="color:var(--muted);font-size:12px;">မှတ်ချက်မရှိသေးပါ</p>`;
+}
+
+window.playEpisode = (movieId, idx) => {
+  const m = movies.find(x => x.id === movieId);
+  const ep = (m.episodes || [])[idx];
+  if (!ep) return;
+  if (!isVipActive(currentUser) && !ep.isFree) {
+    showToast("🔒 VIP အပိုင်းဖြစ်ပါသည် — Owner ဆီမှာ VIP ဝယ်ယူပါ");
+    return;
+  }
+  const vid = document.getElementById("mainVideo");
+  vid.src = ep.url;
+  vid.play().catch(()=>{});
+  document.querySelectorAll("#watchEpList .ep-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+};
+
+window.closeWatchModal = () => {
+  const vid = document.getElementById("mainVideo");
+  vid.pause(); vid.src = "";
+  currentWatchMovieId = null;
+  document.getElementById("watchModal").classList.remove("open");
+};
+
+window.seekVideo = (sec) => {
+  const vid = document.getElementById("mainVideo");
+  vid.currentTime = Math.max(0, vid.currentTime + sec);
+};
+window.cycleSpeed = () => {
+  speedIdx = (speedIdx + 1) % speeds.length;
+  document.getElementById("mainVideo").playbackRate = speeds[speedIdx];
+  document.getElementById("speedBtn").textContent = speeds[speedIdx] + "x";
+};
+window.cycleFit = () => {
+  const wrap = document.getElementById("playerWrap");
+  wrap.classList.remove(...fits);
+  fitIdx = (fitIdx + 1) % fits.length;
+  wrap.classList.add(fits[fitIdx]);
+  document.getElementById("fitBtn").textContent = fitLabels[fitIdx];
+};
+window.toggleFullscreen = () => {
+  const wrap = document.getElementById("playerWrap");
+  if (!document.fullscreenElement) wrap.requestFullscreen?.();
+  else document.exitFullscreen?.();
+};
+
+function startWatermark() {
+  const wm = document.getElementById("watermark");
+  if (!currentUser || currentUser.isOwner) { wm.style.display = "none"; return; }
+  wm.style.display = "block";
+  wm.textContent = "AKS VIP • " + currentUser.username;
+  clearInterval(window._wmInt);
+  window._wmInt = setInterval(() => {
+    wm.style.top = (10 + Math.random() * 70) + "%";
+    wm.style.left = (10 + Math.random() * 65) + "%";
+  }, 3500);
+}
+
+window.toggleLike = async () => {
+  if (!currentWatchMovieId || !currentUser) return;
+  const m = movies.find(x => x.id === currentWatchMovieId);
+  const liked = (m.likes || []).includes(currentUser.username);
+  await updateDoc(doc(db, "movies", currentWatchMovieId), {
+    likes: liked ? arrayRemove(currentUser.username) : arrayUnion(currentUser.username)
+  });
+};
+
+window.postComment = async () => {
+  const txt = document.getElementById("commentInput").value.trim();
+  if (!txt || !currentWatchMovieId) return;
+  await updateDoc(doc(db, "movies", currentWatchMovieId), {
+    comments: arrayUnion({ user: currentUser.username, text: txt, time: Date.now() })
+  });
+  document.getElementById("commentInput").value = "";
+};
+</script>
+</body>
+</html>
